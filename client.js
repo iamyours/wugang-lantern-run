@@ -56,7 +56,6 @@ function updateMute() {
     ui.mute.setAttribute('aria-pressed', String(silent));
     ui.mute.setAttribute('aria-label', silent ? 'Unmute' : 'Mute');
     ui.mute.title = silent ? 'Unmute (M)' : 'Mute (M)';
-    ui.mute.firstElementChild.textContent = silent ? '🔇' : '🔊';
   }
 }
 
@@ -165,7 +164,6 @@ function updateHUD() {
   ui.pause.disabled = blocked || state.phase !== 'playing';
   attribute(ui.pause, 'aria-pressed', String(state.paused));
   attribute(ui.pause, 'aria-label', state.paused ? 'Resume' : 'Pause');
-  text(ui.pause.firstElementChild, state.paused ? '▶' : '❚❚');
   text(ui.leg, `Leg ${state.currentLeg + 1}/3`);
   text(ui.timer, `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
   ui.timer.classList.toggle('urgent', seconds < 15 && !state.result && !state.paused);
