@@ -42,6 +42,13 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const text = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 const attribute = (node, name, value) => { if (node.getAttribute(name) !== value) node.setAttribute(name, value); };
 
+function triggerFlash(kind) {
+  if (!ui.atmosphere || motion.matches) return;
+  delete ui.atmosphere.dataset.flash;
+  void ui.atmosphere.offsetWidth;
+  ui.atmosphere.dataset.flash = kind;
+}
+
 function updateMute() {
   const silent = muted || sdk.isMutedByHost();
   audio.setMuted(silent);
@@ -165,6 +172,10 @@ function updateHUD() {
   text(ui.lanterns, `${boat.lanterns}/36`);
   ui.combo.hidden = boat.combo < 2;
   text(ui.combo, `×${boat.combo}`);
+  ui.combo.dataset.tier = String(boat.combo);
+  ui.combo.style.setProperty('--combo-pct', String(clamp(boat.comboTicks / config.scoring.comboWindowTicks, 0, 1)));
+  if (ui.atmosphere) ui.atmosphere.dataset.combo = boat.combo >= 3 ? String(boat.combo) : '0';
+  document.body.classList.toggle('sailing', state.phase === 'playing' && !state.paused && !state.result && state.tick > 90);
   text(ui.score, number.format(state.score));
   attribute(ui.hearts, 'aria-label', `${boat.hearts} of 3 hearts`);
   archPips.forEach((pip, index) => pip.classList.toggle('done', Boolean(state.legGrades[index])));
@@ -210,18 +221,35 @@ function handleEvents() {
     if (event.id <= eventId) continue;
     eventId = event.id;
     scene?.onEvent(event); audio.cue(event.kind, event);
-    let toast;
+    let toast, toastKind = 'pickup';
     if (event.kind === 'pickup') {
       toast = `+${number.format(event.gain)}${event.golden ? ' · Golden lotus' : ''}`;
+      toastKind = event.golden ? 'golden' : 'pickup';
+      if (event.golden) triggerFlash('golden');
       ui.combo.classList.remove('pop');
       if (!motion.matches) { void ui.combo.offsetWidth; ui.combo.classList.add('pop'); }
-    } else if (event.kind === 'skim') toast = `Skim +${number.format(event.gain)}`;
-    else if (event.kind === 'leg_complete') {
+    } else if (event.kind === 'skim') {
+      toast = `Skim +${number.format(event.gain)}`;
+      toastKind = 'skim';
+      triggerFlash('skim');
+    } else if (event.kind === 'leg_complete') {
       if (event.grade === 'S') sdk.happyTime(`leg-${event.leg + 1}`);
       toast = `Leg ${event.leg + 1} · ${event.grade}${event.restored ? '  ·  Heart restored ♥' : ''}`;
-    } else if (event.kind === 'heart_restore') toast = 'Heart restored ♥';
-    else if (event.kind === 'hit') toast = event.reason === 'reef' ? 'Reef hit · −1 ♥' : 'Vortex eye · −1 ♥';
-    if (toast) { ui.toast.textContent = toast; toastUntil = state.tick + (event.kind === 'leg_complete' ? 66 : 30); }
+      toastKind = 'bridge';
+      triggerFlash('bridge');
+    } else if (event.kind === 'heart_restore') {
+      toast = 'Heart restored ♥';
+      toastKind = 'golden';
+    } else if (event.kind === 'hit') {
+      toast = event.reason === 'reef' ? 'Reef hit · −1 ♥' : 'Vortex eye · −1 ♥';
+      toastKind = 'hit';
+      triggerFlash('hit');
+    }
+    if (toast) {
+      ui.toast.dataset.kind = toastKind;
+      ui.toast.textContent = toast;
+      toastUntil = state.tick + (event.kind === 'leg_complete' ? 66 : 30);
+    }
   }
   if (state.result) settle();
 }
@@ -265,6 +293,11 @@ function loop(now) {
       near = Math.max(near, 1 - distance / (whirl.radius + 7));
     }
     audio.setProximity(near);
+    let nearBridge = 0;
+    for (const archZ of config.bridges) {
+      nearBridge = Math.max(nearBridge, 1 - Math.abs(archZ - boat.z) / 18);
+    }
+    audio.setMotion?.({ speed: boat.speed / config.boat.cruiseSpeed, nearBridge });
   }
   updateMute();
   if (scene && !blocked) {

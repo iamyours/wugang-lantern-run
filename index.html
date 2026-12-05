@@ -11,6 +11,7 @@
 <body>
   <main aria-label="Wugang: Lantern Run">
     <canvas id="game" tabindex="0" aria-label="Sail the twilight river" aria-describedby="controls-hint"></canvas>
+    <div id="atmosphere" class="atmosphere" aria-hidden="true"></div>
     <header id="hud" class="hud" aria-label="Voyage status">
       <div class="hud-actions">
         <button type="button" id="pause" class="wood icon" aria-label="Pause" aria-pressed="false" title="Pause (P / Esc)" disabled><span aria-hidden="true">❚❚</span></button>
@@ -19,7 +20,7 @@
       <div class="voyage" aria-label="Route progress">
         <div class="leg-progress"><span id="leg">Leg 1/3</span><span id="arches" aria-hidden="true"><i></i><i></i><i></i></span></div>
         <span id="timer" class="timer" aria-label="Time remaining">1:30</span>
-        <span class="lantern-count"><span aria-hidden="true">🏮</span><span id="lanterns" aria-label="Lanterns collected">0/36</span></span>
+        <span class="lantern-count"><svg class="lotus-glyph" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l3.2 6.8L21 11l-4.6 5.2L12 20l-4.4-3.8L3 11l5.8-1.2z" fill="#ffcf66" stroke="#fff2bf" stroke-width="1.2"/><path d="M12 7l2.2 5.2L12 16l-2.2-3.8z" fill="#fff7d6"/></svg><span id="lanterns" aria-label="Lanterns collected">0/36</span></span>
         <span id="combo" class="combo" aria-label="Combo" hidden>×2</span>
       </div>
       <div class="hull-status">
