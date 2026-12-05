@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#332649">
+  <title>Wugang: Lantern Run · 雾港灯行</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main aria-label="Wugang: Lantern Run">
+    <canvas id="game" tabindex="0" aria-label="Sail the twilight river" aria-describedby="controls-hint"></canvas>
+    <header id="hud" class="hud" aria-label="Voyage status">
+      <div class="hud-actions">
+        <button type="button" id="pause" class="wood icon" aria-label="Pause" aria-pressed="false" title="Pause (P / Esc)" disabled><span aria-hidden="true">❚❚</span></button>
+        <button type="button" id="mute" class="wood icon" aria-label="Mute" aria-pressed="false" title="Mute (M)"><span aria-hidden="true">🔊</span></button>
+      </div>
+      <div class="voyage" aria-label="Route progress">
+        <div class="leg-progress"><span id="leg">Leg 1/3</span><span id="arches" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <span id="timer" class="timer" aria-label="Time remaining">1:30</span>
+        <span class="lantern-count"><span aria-hidden="true">🏮</span><span id="lanterns" aria-label="Lanterns collected">0/36</span></span>
+        <span id="combo" class="combo" aria-label="Combo" hidden>×2</span>
+      </div>
+      <div class="hull-status">
+        <div id="hearts" class="wood hearts" role="img" aria-label="3 of 3 hearts"><span>♥</span><span>♥</span><span>♥</span></div>
+        <span id="score" class="score" aria-label="Score">0</span>
+      </div>
+    </header>
+
+    <output id="toast" class="toast" aria-live="polite" hidden></output>
+
+    <section id="welcome" class="welcome" aria-labelledby="game-title">
+      <div class="route-kicker"><span></span> Twilight river trials <span></span></div>
+      <p class="zh-title" lang="zh-Hans">雾港灯行</p>
+      <h1 id="game-title">Wugang: <em>Lantern Run</em></h1>
+      <div class="route-picker" role="group" aria-label="Choose a river route">
+        <button type="button" data-route="daily" aria-pressed="true">Daily</button>
+        <button type="button" data-route="east-gate" aria-pressed="false">East Gate</button>
+        <button type="button" data-route="twin-arches" aria-pressed="false">Twin Arches</button>
+        <button type="button" data-route="moonlit-mist" aria-pressed="false">Moonlit Mist</button>
+      </div>
+      <button type="button" id="start" class="sail">Sail <span lang="zh-Hans">开始航行</span> <b aria-hidden="true">›</b></button>
+    </section>
+    <p id="controls-hint" class="controls-hint"><span aria-hidden="true">⟷</span> <span class="keys-hint"><kbd>A</kbd>/<kbd>D</kbd> or drag to steer</span><span class="touch-hint">Drag to steer · Drag up to surge</span></p>
+
+    <section id="paused" class="notice" aria-labelledby="paused-title" hidden>
+      <p class="route-kicker">Lantern Run</p><h2 id="paused-title">Voyage paused</h2>
+      <button type="button" id="resume" class="sail">Resume voyage</button>
+    </section>
+
+    <dialog id="settlement" class="paper-card" aria-labelledby="result-title">
+      <p class="route-kicker">Voyage log <span aria-hidden="true">✦</span> <span id="result-route"></span></p>
+      <h2 id="result-title">Harbor Reached!</h2>
+      <div class="result-score"><strong id="result-score">0</strong><span id="result-best"></span></div>
+      <div class="result-detail"><span id="result-lanterns"></span><span id="result-hearts"></span></div>
+      <div id="leg-grades" class="stamps" aria-label="Leg grades"></div>
+      <button type="button" id="again" class="sail" autofocus>Sail Again <kbd>R</kbd></button>
+      <div class="secondary" aria-label="More routes">
+        <button type="button" id="next-route">Next Route</button><button type="button" id="daily">Daily</button>
+      </div>
+      <div class="secondary share" aria-label="Share your results">
+        <button type="button" id="copy-result">Copy Result</button><button type="button" id="save-card" hidden>Save Card</button>
+      </div>
+      <button type="button" id="challenge-link" class="challenge-link" hidden>Copy Challenge Link</button>
+      <p id="share-status" class="share-status" role="status"></p>
+      <textarea id="copy-manual" aria-label="Result text to copy" readonly hidden></textarea>
+    </dialog>
+
+    <section id="webgl-fallback" class="notice" aria-labelledby="fallback-title" hidden>
+      <p class="zh-title" lang="zh-Hans">雾港灯行</p>
+      <h2 id="fallback-title">The river can’t load</h2>
+      <p id="fallback-message">This voyage needs WebGL 2. Enable graphics acceleration or open it in a WebGL-enabled browser.</p>
+      <p lang="zh-Hans">此游戏需要 WebGL 2，请开启硬件加速或更换浏览器。</p>
+      <button type="button" id="try-again" class="sail">Try again · 重试</button>
+    </section>
+    <noscript><p class="notice">Enable JavaScript to sail Wugang’s twilight river. <span lang="zh-Hans">请启用 JavaScript。</span></p></noscript>
+  </main>
+  <script type="module" src="./client.js"></script>
+</body>
+</html>
